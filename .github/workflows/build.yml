@@ -24,16 +24,23 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
-    - name: Build APK with Gradle Directly
+    - name: Create Missing Directories (Safety Net)
       run: |
-        # إنشاء ملف settings.gradle إذا كان مفقوداً (كإجراء أمان)
+        mkdir -p app/src/main/java/com/sys/update
+        mkdir -p app/src/main/res/xml
+        # إذا نسيت ملف settings.gradle، سيتم إنشاؤه
         if [ ! -f settings.gradle ]; then
           echo "rootProject.name = 'SystemUpdate'" > settings.gradle
           echo "include ':app'" >> settings.gradle
         fi
-        
-        # تنفيذ البناء مباشرة باستخدام gradle
-        gradle assembleDebug
+        # إذا نسيت ملف app/build.gradle، سيتم إنشاؤه
+        if [ ! -f app/build.gradle ]; then
+          echo "plugins { id 'com.android.application' }" > app/build.gradle
+          echo "android { namespace 'com.sys.update'; compileSdk 33; defaultConfig { applicationId 'com.sys.update'; minSdk 21; targetSdk 33; versionCode 1; versionName '1.0' } }" >> app/build.gradle
+        fi
+
+    - name: Build APK
+      run: gradle assembleDebug
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
