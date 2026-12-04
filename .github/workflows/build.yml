@@ -1,5 +1,9 @@
-name: Build Native APK
-on: [push, workflow_dispatch]
+name: Build Native Java APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,14 +18,20 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build with Gradle
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+
+    - name: Build APK with Gradle
       run: |
-        # بناء الـ APK
+        # Generate wrapper secara otomatis lalu build
         gradle wrapper --gradle-version 8.2
         ./gradlew assembleDebug
 
-    - name: Upload APK
+    - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: System-Update-APK
+        name: SystemUpdate-Native-APK
         path: app/build/outputs/apk/debug/app-debug.apk
