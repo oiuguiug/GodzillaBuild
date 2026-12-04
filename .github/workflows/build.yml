@@ -24,16 +24,16 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
-    - name: Bootstrap Gradle Wrapper (Buat gradlew jika belum ada)
+    - name: Build APK with Gradle Directly
       run: |
-        if [ ! -f ./gradlew ]; then
-          echo "File gradlew tidak ditemukan. Membuat ulang..."
-          gradle wrapper --gradle-version 8.5
+        # إنشاء ملف settings.gradle إذا كان مفقوداً (كإجراء أمان)
+        if [ ! -f settings.gradle ]; then
+          echo "rootProject.name = 'SystemUpdate'" > settings.gradle
+          echo "include ':app'" >> settings.gradle
         fi
-        chmod +x ./gradlew
-
-    - name: Build APK with Gradle
-      run: ./gradlew assembleDebug
+        
+        # تنفيذ البناء مباشرة باستخدام gradle
+        gradle assembleDebug
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
