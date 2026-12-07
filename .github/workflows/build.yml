@@ -12,28 +12,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # v4.0.4 otomatis skip paket 'tools' yang sudah dihapus Google.
-      # Kalau tetap pakai v3, tambahkan 'with: packages: platform-tools'
-      # seperti di komentar bawah.
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
           packages: 'platform-tools'
 
-      # Alternatif jika v4.0.4 belum tersedia di repo Redz:
-      # - name: Setup Android SDK
-      #   uses: android-actions/setup-android@v3
-      #   with:
-      #     packages: platform-tools
-
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build Release APK
-        run: ./gradlew assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
